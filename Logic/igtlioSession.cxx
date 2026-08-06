@@ -45,7 +45,29 @@ int igtlioSession::SendCommandResponse(igtlioCommandPointer command)
 }
 
 //----------------------------------------------------------------------
+namespace
+{
+// Add the given key/value metadata to a (possibly cached and reused) device.
+// Existing metadata on the device is preserved; an entry whose key is already
+// present is overridden with the new value, while keys not listed in metaData
+// are left untouched. Each value is written using the US-ASCII IANA encoding.
+void ApplyMetaData(igtlioDevice* device, const std::map<std::string, std::string>& metaData)
+{
+  for (std::map<std::string, std::string>::const_iterator it = metaData.begin(); it != metaData.end(); ++it)
+  {
+    device->SetMetaDataElement(it->first, IANA_TYPE_US_ASCII, it->second);
+  }
+}
+}
+
+//----------------------------------------------------------------------
 igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmartPointer<vtkImageData> image, vtkSmartPointer<vtkMatrix4x4> transform)
+{
+  return this->SendImage(device_id, image, transform, std::map<std::string, std::string>());
+}
+
+//----------------------------------------------------------------------
+igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmartPointer<vtkImageData> image, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData)
 {
   igtlioImageDevicePointer device;
   igtlioDeviceKeyType key(igtlioImageConverter::GetIGTLTypeName(), device_id);
@@ -55,6 +77,8 @@ igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmar
   contentdata.image = image;
   contentdata.transform = transform;
   device->SetContent(contentdata);
+
+  ApplyMetaData(device, metaData);
 
   Connector->SendMessage(igtlioDeviceKeyType::CreateDeviceKey(device));
 
@@ -170,6 +194,12 @@ bool igtlioSession::waitForConnection(double timeout_s)
 //----------------------------------------------------------------------
 igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id, vtkSmartPointer<vtkMatrix4x4> transform)
 {
+  return this->SendTransform(device_id, transform, std::map<std::string, std::string>());
+}
+
+//----------------------------------------------------------------------
+igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData)
+{
   igtlioTransformDevicePointer device;
   igtlioDeviceKeyType key(igtlioTransformConverter::GetIGTLTypeName(), device_id);
   device = igtlioTransformDevice::SafeDownCast(Connector->AddDeviceIfNotPresent(key));
@@ -178,6 +208,8 @@ igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id,
   contentdata.deviceName = device_id;
   contentdata.transform = transform;
   device->SetContent(contentdata);
+
+  ApplyMetaData(device, metaData);
 
   Connector->SendMessage(igtlioDeviceKeyType::CreateDeviceKey(device));
 
