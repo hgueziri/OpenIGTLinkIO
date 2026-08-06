@@ -1,6 +1,9 @@
 #ifndef IGTLIOSESSION_H
 #define IGTLIOSESSION_H
 
+#include <map>
+#include <string>
+
 #include "igtlioUtilities.h"
 #include "igtlioDevice.h"
 #include "igtlioCommand.h"
@@ -53,6 +56,18 @@ public:
                                         vtkSmartPointer<vtkImageData> image,
                                         vtkSmartPointer<vtkMatrix4x4> transform);
 
+  ///  Send the given image from the given device, attaching arbitrary
+  ///  OpenIGTLink v3 extended-header key/value metadata. Asynchronous.
+  ///  Each entry in \a metaData is written to the outgoing message's extended
+  ///  header, which also forces the message to be serialized as v3.
+  ///  The metadata is (re)set on every call and any metadata attached to the
+  ///  cached device by a previous send is cleared first, so stale metadata
+  ///  never leaks into a subsequent frame.
+  igtlioImageDevicePointer SendImage(std::string device_id,
+                                        vtkSmartPointer<vtkImageData> image,
+                                        vtkSmartPointer<vtkMatrix4x4> transform,
+                                        const std::map<std::string, std::string>& metaData);
+
   ///
   ///  Send the given video frame from the given device. Asynchronous.
 #if defined(OpenIGTLink_ENABLE_VIDEOSTREAMING)
@@ -62,6 +77,17 @@ public:
 
   /// Send the given image from the given device. Asynchronous.
   igtlioTransformDevicePointer SendTransform(std::string device_id, vtkSmartPointer<vtkMatrix4x4> transform);
+
+  /// Send the given transform from the given device, attaching arbitrary
+  /// OpenIGTLink v3 extended-header key/value metadata. Asynchronous.
+  /// Each entry in \a metaData is written to the outgoing message's extended
+  /// header, which also forces the message to be serialized as v3.
+  /// The metadata is (re)set on every call and any metadata attached to the
+  /// cached device by a previous send is cleared first, so stale metadata
+  /// never leaks into a subsequent frame.
+  igtlioTransformDevicePointer SendTransform(std::string device_id,
+                                             vtkSmartPointer<vtkMatrix4x4> transform,
+                                             const std::map<std::string, std::string>& metaData);
 
   /// Send the given string from the given device. Asynchronous.
   igtlioStringDevicePointer SendString(std::string device_id, std::string content);
