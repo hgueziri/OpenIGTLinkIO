@@ -60,9 +60,9 @@ public:
   ///  OpenIGTLink v3 extended-header key/value metadata. Asynchronous.
   ///  Each entry in \a metaData is written to the outgoing message's extended
   ///  header, which also forces the message to be serialized as v3.
-  ///  The metadata is (re)set on every call and any metadata attached to the
-  ///  cached device by a previous send is cleared first, so stale metadata
-  ///  never leaks into a subsequent frame.
+  ///  Metadata already attached to the (cached and reused) device is preserved;
+  ///  an entry whose key already exists is overridden with the new value, while
+  ///  keys not present in \a metaData are left unchanged.
   igtlioImageDevicePointer SendImage(std::string device_id,
                                         vtkSmartPointer<vtkImageData> image,
                                         vtkSmartPointer<vtkMatrix4x4> transform,
@@ -82,9 +82,9 @@ public:
   /// OpenIGTLink v3 extended-header key/value metadata. Asynchronous.
   /// Each entry in \a metaData is written to the outgoing message's extended
   /// header, which also forces the message to be serialized as v3.
-  /// The metadata is (re)set on every call and any metadata attached to the
-  /// cached device by a previous send is cleared first, so stale metadata
-  /// never leaks into a subsequent frame.
+  /// Metadata already attached to the (cached and reused) device is preserved;
+  /// an entry whose key already exists is overridden with the new value, while
+  /// keys not present in \a metaData are left unchanged.
   igtlioTransformDevicePointer SendTransform(std::string device_id,
                                              vtkSmartPointer<vtkMatrix4x4> transform,
                                              const std::map<std::string, std::string>& metaData);

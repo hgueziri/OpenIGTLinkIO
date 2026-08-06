@@ -47,13 +47,12 @@ int igtlioSession::SendCommandResponse(igtlioCommandPointer command)
 //----------------------------------------------------------------------
 namespace
 {
-// Replace the metadata attached to a (possibly cached and reused) device with
-// the given key/value map. The device's metadata is cleared first so that
-// entries set on a previous frame do not leak into a frame that provides fewer
-// (or no) entries. Each value is written using the US-ASCII IANA encoding.
+// Add the given key/value metadata to a (possibly cached and reused) device.
+// Existing metadata on the device is preserved; an entry whose key is already
+// present is overridden with the new value, while keys not listed in metaData
+// are left untouched. Each value is written using the US-ASCII IANA encoding.
 void ApplyMetaData(igtlioDevice* device, const std::map<std::string, std::string>& metaData)
 {
-  device->ClearMetaData();
   for (std::map<std::string, std::string>::const_iterator it = metaData.begin(); it != metaData.end(); ++it)
   {
     device->SetMetaDataElement(it->first, IANA_TYPE_US_ASCII, it->second);
