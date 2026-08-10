@@ -15,6 +15,7 @@
 #include "igtlioTransformConverter.h"
 
 #include <vtkMatrix4x4.h>
+#include <chrono>
 
 static std::string stream_id_to_name = "STREAM_ID_TO";
 static std::string stream_id_from_name = "STREAM_ID_FROM";
@@ -165,6 +166,12 @@ int igtlioTransformConverter::toIGTL(const HeaderData& header, const ContentData
 
   msg->SetMatrix(igtlmatrix);
   msg->SetDeviceName(source.deviceName.c_str());
+
+  auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::system_clock::now().time_since_epoch()).count();
+  igtl::TimeStamp::Pointer ts = igtl::TimeStamp::New();
+  ts->SetTimeInNanoseconds(static_cast<igtlUint64>(ns));
+  msg->SetTimeStamp(ts);
   msg->Pack();
 
   return 1;
