@@ -24,6 +24,18 @@ int igtlioBaseConverter::IGTLtoHeader(igtl::MessageBase::Pointer source, HeaderD
 int igtlioBaseConverter::HeadertoIGTL(const HeaderData &header, igtl::MessageBase::Pointer *dest, igtl::MessageBase::MetaDataMap metaInfo)
 {
   (*dest)->SetDeviceName(header.deviceName.c_str());
+
+  // Set the OpenIGTLink time stamp on the outgoing message.
+  // Honor the timestamp provided in the header (e.g. data acquisition time)
+  // when it has been set; otherwise fall back to the current system time so
+  // that every outgoing message always carries a valid time stamp.
+  igtl::TimeStamp::Pointer ts = igtl::TimeStamp::New();
+  if (header.timestamp > 0)
+    ts->SetTime(header.timestamp);
+  else
+    ts->GetTime();
+  (*dest)->SetTimeStamp(ts);
+
   for (igtl::MessageBase::MetaDataMap::const_iterator it = metaInfo.begin(); it != metaInfo.end(); ++it)
     {
     std::string key = it->first;
