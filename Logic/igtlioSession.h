@@ -63,10 +63,14 @@ public:
   ///  Metadata already attached to the (cached and reused) device is preserved;
   ///  an entry whose key already exists is overridden with the new value, while
   ///  keys not present in \a metaData are left unchanged.
+  ///  \a timestamp is the OpenIGTLink time stamp (in seconds) written to the
+  ///  message header. A value > 0 is honored as-is (e.g. an acquisition time);
+  ///  the default 0 means "use the current system time when the message is sent".
   igtlioImageDevicePointer SendImage(std::string device_id,
                                         vtkSmartPointer<vtkImageData> image,
                                         vtkSmartPointer<vtkMatrix4x4> transform,
-                                        const std::map<std::string, std::string>& metaData);
+                                        const std::map<std::string, std::string>& metaData,
+                                        double timestamp = 0);
 
   ///
   ///  Send the given video frame from the given device. Asynchronous.
@@ -85,12 +89,19 @@ public:
   /// Metadata already attached to the (cached and reused) device is preserved;
   /// an entry whose key already exists is overridden with the new value, while
   /// keys not present in \a metaData are left unchanged.
+  /// \a timestamp is the OpenIGTLink time stamp (in seconds) written to the
+  /// message header. A value > 0 is honored as-is (e.g. an acquisition time);
+  /// the default 0 means "use the current system time when the message is sent".
   igtlioTransformDevicePointer SendTransform(std::string device_id,
                                              vtkSmartPointer<vtkMatrix4x4> transform,
-                                             const std::map<std::string, std::string>& metaData);
+                                             const std::map<std::string, std::string>& metaData,
+                                             double timestamp = 0);
 
   /// Send the given string from the given device. Asynchronous.
-  igtlioStringDevicePointer SendString(std::string device_id, std::string content);
+  /// \a timestamp is the OpenIGTLink time stamp (in seconds) written to the
+  /// message header. A value > 0 is honored as-is (e.g. an acquisition time);
+  /// the default 0 means "use the current system time when the message is sent".
+  igtlioStringDevicePointer SendString(std::string device_id, std::string content, double timestamp = 0);
 
   /// Send the given status from the given device. Asynchronous.
   igtlioStatusDevicePointer SendStatus(std::string device_id, int code, int subcode, std::string statusstring, std::string errorname);
