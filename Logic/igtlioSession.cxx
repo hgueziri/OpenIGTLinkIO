@@ -67,7 +67,7 @@ igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmar
 }
 
 //----------------------------------------------------------------------
-igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmartPointer<vtkImageData> image, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData)
+igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmartPointer<vtkImageData> image, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData, double timestamp/*=0*/)
 {
   igtlioImageDevicePointer device;
   igtlioDeviceKeyType key(igtlioImageConverter::GetIGTLTypeName(), device_id);
@@ -79,6 +79,11 @@ igtlioImageDevicePointer igtlioSession::SendImage(std::string device_id, vtkSmar
   device->SetContent(contentdata);
 
   ApplyMetaData(device, metaData);
+
+  // Set the time stamp fresh on every send: a caller-provided value (> 0) is
+  // honored, while 0 resets any previously set value so the converter falls
+  // back to the current system time (avoids re-sending a stale time stamp).
+  device->SetTimestamp(timestamp);
 
   Connector->SendMessage(igtlioDeviceKeyType::CreateDeviceKey(device));
 
@@ -198,7 +203,7 @@ igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id,
 }
 
 //----------------------------------------------------------------------
-igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData)
+igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id, vtkSmartPointer<vtkMatrix4x4> transform, const std::map<std::string, std::string>& metaData, double timestamp/*=0*/)
 {
   igtlioTransformDevicePointer device;
   igtlioDeviceKeyType key(igtlioTransformConverter::GetIGTLTypeName(), device_id);
@@ -211,13 +216,18 @@ igtlioTransformDevicePointer igtlioSession::SendTransform(std::string device_id,
 
   ApplyMetaData(device, metaData);
 
+  // Set the time stamp fresh on every send: a caller-provided value (> 0) is
+  // honored, while 0 resets any previously set value so the converter falls
+  // back to the current system time (avoids re-sending a stale time stamp).
+  device->SetTimestamp(timestamp);
+
   Connector->SendMessage(igtlioDeviceKeyType::CreateDeviceKey(device));
 
   return device;
 }
 
 //----------------------------------------------------------------------
-igtlioStringDevicePointer igtlioSession::SendString(std::string device_id, std::string content)
+igtlioStringDevicePointer igtlioSession::SendString(std::string device_id, std::string content, double timestamp/*=0*/)
 {
   igtlioStringDevicePointer device;
   igtlioDeviceKeyType key(igtlioStringConverter::GetIGTLTypeName(), device_id);
@@ -227,6 +237,11 @@ igtlioStringDevicePointer igtlioSession::SendString(std::string device_id, std::
   contentdata.encoding = 3; //what should this be?
   contentdata.string_msg = content;
   device->SetContent(contentdata);
+
+  // Set the time stamp fresh on every send: a caller-provided value (> 0) is
+  // honored, while 0 resets any previously set value so the converter falls
+  // back to the current system time (avoids re-sending a stale time stamp).
+  device->SetTimestamp(timestamp);
 
   Connector->SendMessage(igtlioDeviceKeyType::CreateDeviceKey(device));
 
