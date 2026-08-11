@@ -34,7 +34,7 @@ public:
   struct HeaderData
   {
   std::string deviceName;
-  double timestamp;
+  double timestamp = 0;
   };
 
   static int IGTLtoHeader(igtl::MessageBase::Pointer source, HeaderData* header, igtl::MessageBase::MetaDataMap& outMetaInfo);
